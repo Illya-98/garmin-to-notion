@@ -2,7 +2,8 @@ name: Sync Garmin to Notion
 
 on:
   schedule:
-    - cron: '0 19 * * *' # Daily, 21:00 Kyiv (winter) / 22:00 (summer)
+    - cron: '17 19 * * *' # 21:17 Kyiv (winter); GitHub часто задерживает запуск
+    - cron: '17 20 * * *' # 22:17 Kyiv — повторный, добирает тренировки и шаги
   workflow_dispatch:
     inputs:
       GARMIN_ACTIVITIES_FETCH_LIMIT:
