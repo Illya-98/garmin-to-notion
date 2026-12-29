@@ -24,7 +24,17 @@ def get_garmin_client() -> tuple[Garmin, GarminConfiguration]:
 
 
 def _get_garmin_client() -> Garmin:
-    garmin_auth_token = os.getenv("GARMIN_AUTH_TOKEN")
+    # Garmin now rotates DI refresh tokens: each refresh invalidates the
+    # previous one. The latest token is kept in GARMIN_TOKEN_FILE during a run
+    # (so later scripts in the same run reuse it), and the workflow writes it
+    # back to the GARMIN_AUTH_TOKEN secret at the end.
+    token_file = os.getenv("GARMIN_TOKEN_FILE")
+    garmin_auth_token = None
+    if token_file and os.path.isfile(token_file):
+        with open(token_file) as f:
+            garmin_auth_token = f.read().strip() or None
+    if not garmin_auth_token:
+        garmin_auth_token = os.getenv("GARMIN_AUTH_TOKEN")
 
     if not garmin_auth_token:
         raise ValueError(
@@ -45,6 +55,10 @@ def _get_garmin_client() -> Garmin:
     # or otherwise persist the token across runs.
     garmin_client = Garmin()
     garmin_client.login(tokenstore=garmin_auth_token)
+
+    if token_file:
+        with open(token_file, "w") as f:
+            f.write(garmin_client.client.dumps())
 
     return garmin_client
 
